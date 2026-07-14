@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Billing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-brand">
+      <span class="logo">🍽</span>
+      <h1 id="shop-name">South Spice Kitchen</h1>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="billing">Billing</button>
+      <button class="tab-btn" data-tab="manage">Manage Menu</button>
+      <button class="tab-btn" data-tab="report">Sales Report</button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- Billing View -->
+    <section id="view-billing" class="view active">
+      <div class="billing-layout">
+        <div class="menu-section">
+          <div class="menu-header">
+            <h2>Menu</h2>
+            <div class="category-filter" id="category-filter"></div>
+          </div>
+          <div class="menu-grid" id="menu-grid"></div>
+        </div>
+        <aside class="cart-panel" id="cart-panel">
+          <div class="cart-header">
+            <h2>Cart</h2>
+            <span class="cart-count" id="cart-count">0 items</span>
+          </div>
+          <div class="cart-items" id="cart-items">
+            <p class="empty-state">Cart is empty. Click a menu item to add.</p>
+          </div>
+          <div class="cart-footer">
+            <div class="cart-total">
+              <span>Total</span>
+              <span id="cart-total">₹0.00</span>
+            </div>
+            <div class="cart-actions">
+              <button class="btn btn-outline" id="btn-clear-cart">Clear Cart</button>
+              <button class="btn btn-secondary" id="btn-print-bill">Print Bill</button>
+              <button class="btn btn-primary" id="btn-pay-now">Pay Now</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Manage Menu View -->
+    <section id="view-manage" class="view">
+      <div class="manage-section">
+        <div class="manage-header">
+          <h2>Manage Menu</h2>
+          <button class="btn btn-primary" id="btn-add-item">+ Add Item</button>
+        </div>
+        <div class="menu-table-wrap">
+          <table class="menu-table">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="manage-menu-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sales Report View -->
+    <section id="view-report" class="view">
+      <div class="report-section">
+        <div class="report-header">
+          <h2>Monthly Sales Report</h2>
+          <div class="report-filters">
+            <select id="report-month"></select>
+            <select id="report-year"></select>
+          </div>
+        </div>
+        <div class="report-summary" id="report-summary"></div>
+        <div class="report-top-items" id="report-top-items"></div>
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Items</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="report-orders-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Print Receipt (hidden, shown only when printing) -->
+  <div id="print-receipt" class="print-receipt">
+    <div class="receipt-header">
+      <h2 id="receipt-shop-name">South Spice Kitchen</h2>
+      <p id="receipt-address"></p>
+      <p id="receipt-date"></p>
+    </div>
+    <table class="receipt-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Price</th>
+        </tr>
+      </thead>
+      <tbody id="receipt-items"></tbody>
+    </table>
+    <div class="receipt-total">
+      <span>Total:</span>
+      <span id="receipt-total"></span>
+    </div>
+    <p class="receipt-footer">Thank you! Visit again.</p>
+  </div>
+
+  <!-- Pay Modal -->
+  <div class="modal-overlay" id="pay-modal">
+    <div class="modal">
+      <button class="modal-close" id="pay-modal-close">&times;</button>
+      <h2>Pay via UPI</h2>
+      <p class="pay-amount">Amount: <strong id="pay-amount">₹0.00</strong></p>
+      <div class="qr-container">
+        <canvas id="qr-canvas"></canvas>
+      </div>
+      <p class="pay-instruction">Scan QR code with any UPI app</p>
+      <button class="btn btn-outline btn-block" id="btn-copy-upi">Copy UPI Link</button>
+      <button class="btn btn-primary btn-block" id="btn-confirm-payment">Confirm Payment Received</button>
+    </div>
+  </div>
+
+  <!-- Menu Item Modal (Add/Edit) -->
+  <div class="modal-overlay" id="item-modal">
+    <div class="modal">
+      <button class="modal-close" id="item-modal-close">&times;</button>
+      <h2 id="item-modal-title">Add Menu Item</h2>
+      <form id="item-form">
+        <input type="hidden" id="item-id">
+        <div class="form-group">
+          <label for="item-name">Name</label>
+          <input type="text" id="item-name" required placeholder="e.g. Idly">
+        </div>
+        <div class="form-group">
+          <label for="item-price">Price (₹)</label>
+          <input type="number" id="item-price" required min="1" step="1" placeholder="30">
+        </div>
+        <div class="form-group">
+          <label for="item-category">Category</label>
+          <select id="item-category">
+            <option value="Breakfast">Breakfast</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Beverages">Beverages</option>
+            <option value="Main">Main</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="item-image-url">Image URL</label>
+          <input type="url" id="item-image-url" placeholder="https://... or leave blank">
+        </div>
+        <div class="form-group">
+          <label for="item-image-file">Or upload image</label>
+          <input type="file" id="item-image-file" accept="image/*">
+        </div>
+        <div class="form-preview" id="item-image-preview"></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="item-form-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/payment.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
